@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Royal Software Architecture Studio — 5,000 Challenges (Groups A–J)</title>
+<script src="https://www.youtube.com/game_api/v1"></script>
+<style>
+/* INLINE_CSS */
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f7e2a8" stroke-width="2">
+          <path d="M12 2 3 7l9 5 9-5-9-5Z"/>
+          <path d="m3 12 9 5 9-5"/>
+          <path d="m3 17 9 5 9-5"/>
+        </svg>
+      </div>
+      <div class="brand-titles">
+        <h1>Royal Architecture Studio</h1>
+        <span class="brand-sub">Interactive Systems Design Lab · 5,000 Challenges</span>
+      </div>
+      <span id="levelPill" class="pill">Group A · Lv 1 / 500</span>
+      <span id="discPill" class="pill disc">Cloud</span>
+      <span id="countPill" class="pill subtle">4 Nodes</span>
+    </div>
+
+    <div class="controls">
+      <select id="groupSelect" aria-label="Select Difficulty Group A through J"></select>
+      <div class="stepper">
+        <button id="prevLvBtn" type="button" class="icon-btn" title="Previous level" aria-label="Previous level">◀</button>
+        <select id="levelSelect" aria-label="Select Level 1 to 500 in Group"></select>
+        <button id="nextLvBtn" type="button" class="icon-btn" title="Next level" aria-label="Next level">▶</button>
+      </div>
+      <button id="guideBtn" type="button" class="gold-soft" title="How to Play & Shortcuts">? Guide</button>
+      <button id="audioBtn" type="button" title="Toggle Sound Effects">Audio: ON</button>
+    </div>
+  </header>
+
+  <div id="guideStrip" class="guide-strip">
+    <div class="guide-steps">
+      <span class="guide-step"><span class="guide-num">1</span> <strong>Inspect &amp; Place:</strong> Click or drag components into matching roles (avoid anti-patterns; click <strong>?</strong> for specs).</span>
+      <span class="guide-step"><span class="guide-num">2</span> <strong>Wire Flows:</strong> Drag from a node's <strong>⚡ port</strong> or switch to <strong>Wire Mode</strong> and click source → target.</span>
+      <span class="guide-step"><span class="guide-num">3</span> <strong>Verify:</strong> Click <strong>Verify Architecture</strong> to test the system and review architectural takeaways.</span>
+    </div>
+    <button id="dismissGuideBtn" type="button" style="min-height:28px;padding:3px 9px;font-size:0.74rem;">Got it</button>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT: COMPONENT LIBRARY -->
+    <aside class="card">
+      <div class="card-head">
+        <h2>Component Library</h2>
+        <span id="paletteCountPill" class="pill subtle">0 Items</span>
+      </div>
+      <input id="paletteSearch" class="palette-search" type="search" placeholder="Filter components or tech..." aria-label="Filter components" />
+      <p class="muted" style="margin:0 0 8px;">Click or drag onto a slot. Click <strong>?</strong> to inspect real-world tech &amp; trade-offs.</p>
+      <div id="palette" class="palette"></div>
+    </aside>
+
+    <!-- CENTER: INTERACTIVE ARCHITECTURE WORKBENCH -->
+    <section class="card bench-card">
+      <div class="mission-header">
+        <div>
+          <h2 id="problemTitle" class="problem-title">Loading Challenge...</h2>
+          <div id="scenarioPills" class="scenario-pills"></div>
+        </div>
+        <div class="btn-row">
+          <div id="scoreHud" class="pill">Score: 0</div>
+          <div id="streakHud" class="pill good">Streak: 0</div>
+        </div>
+      </div>
+
+      <div class="design-brief">
+        <div class="design-brief-label">Architecture Mission Brief</div>
+        <p id="problemDesc" class="problem-desc"></p>
+      </div>
+
+      <div class="toolbar" aria-label="Workbench Controls">
+        <div class="mode-group" role="group" aria-label="Interaction Mode">
+          <button id="modePlaceBtn" type="button" class="mode-btn active" title="Place items and drag nodes (Shortcut: M)">✋ Place / Move</button>
+          <button id="modeWireBtn" type="button" class="mode-btn" title="Click two slots to wire connections (Shortcut: W)">⚡ Wire Flow</button>
+        </div>
+
+        <div class="space-actions">
+          <button id="autoArrangeBtn" type="button" title="Arrange nodes into logical architectural lanes">Auto-Layout</button>
+          <button id="resetPosBtn" type="button" title="Scatter nodes for a spatial puzzle challenge">Scatter</button>
+          <button id="fitCanvasBtn" type="button" title="Fit canvas to standard size">Fit</button>
+          <button id="expandCanvasBtn" type="button" title="Expand canvas for large diagrams">Expand</button>
+          <label class="check-toggle" title="Toggle sequence numbers on role headers">
+            <input id="showNumsChk" type="checkbox" checked />
+            <span>Slot #</span>
+          </label>
+          <select id="wireLabelMode" aria-label="Wire label detail">
+            <option value="flow" selected>Wires: Protocol</option>
+            <option value="full">Wires: Full</option>
+            <option value="off">Wires: Minimal</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="benchWrap" class="bench-wrap" title="Drag bottom-right corner to resize canvas">
+        <div id="benchStage" class="bench-stage">
+          <svg id="wireSvg" class="wire-svg" viewBox="0 0 820 490" aria-hidden="true"></svg>
+          <div id="slotsLayer" class="slots-layer"></div>
+          <div id="resizeHandle" class="resize-handle" title="Drag to resize canvas" aria-label="Resize canvas"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="btn-row">
+          <button id="hintBtn" type="button" title="Show progressive engineering hint (Shortcut: H)">Hint (0/3)</button>
+          <button id="resetBtn" type="button" title="Reset current level">Reset</button>
+          <button id="solutionBtn" type="button" class="danger" title="Apply reference solution (no solve bonus)">Show Solution</button>
+        </div>
+        <div class="btn-row">
+          <button id="saveSolBtn" type="button">Save Blueprint</button>
+          <button id="savedListBtn" type="button">Saved (0)</button>
+          <button id="verifyBtn" type="button" class="primary" title="Verify placements and connections (Shortcut: V)">Verify Architecture</button>
+          <button id="nextBtn" type="button" class="gold-soft" style="display:none;">Next Level →</button>
+        </div>
+      </div>
+
+      <div id="hintBox" class="hint-box"></div>
+      <div id="feedback" class="feedback-bar" role="status" aria-live="polite">Select or drag a component into its matching architectural role, then wire data and control flows.</div>
+
+      <div id="connectorPanel" class="connector-panel" aria-live="polite">
+        <div class="connector-panel-head">
+          <div class="design-brief-label" style="margin:0;">Active Connections &amp; Protocol Inspector <span style="font-weight:500;color:var(--muted);text-transform:none;">(Click any wire on the canvas to remove)</span></div>
+          <span id="connectorStatusPill" class="pill">0 / 0 Wired</span>
+        </div>
+        <div id="connectorList" class="connector-list"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: TELEMETRY & MISSION PROGRESS -->
+    <aside class="card telemetry-card">
+      <div class="card-head">
+        <h2>Mission Telemetry</h2>
+        <span id="canvasSizeHud" class="pill subtle">820×490</span>
+      </div>
+
+      <div class="progress-block">
+        <div class="progress-row"><span>Components Verified</span><strong id="slotsProgTxt">0 / 0</strong></div>
+        <div class="progress-bar"><div id="slotsProgBar" class="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="progress-block">
+        <div class="progress-row"><span>Architecture Links</span><strong id="linksProgTxt">0 / 0</strong></div>
+        <div class="progress-bar"><div id="linksProgBar" class="progress-fill gold" style="width:0%"></div></div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line-soft);margin:10px 0;" />
+
+      <div class="kv"><span>Solved (Global)</span><strong id="solvedHud">0 / 5000</strong></div>
+      <div class="kv"><span>Group Progress</span><strong id="groupSolvedHud">0 / 500</strong></div>
+      <div class="kv"><span>Accuracy</span><strong id="accHud">100%</strong></div>
+      <div class="kv"><span>Correct Picks</span><strong id="picksHud">0</strong></div>
+      <div class="kv"><span>Wrong Picks</span><strong id="wrongPicksHud">0</strong></div>
+      <div class="kv"><span>Correct Links</span><strong id="linksHud">0</strong></div>
+      <div class="kv"><span>Wrong Links</span><strong id="wrongLinksHud">0</strong></div>
+
+      <hr style="border:0;border-top:1px solid var(--line-soft);margin:10px 0;" />
+
+      <div class="design-brief-label">Architectural Planes</div>
+      <div class="plane-legend">
+        <span class="plane-dot-row"><span class="plane-dot" style="background:var(--plane-edge)"></span>Edge / Ingress</span>
+        <span class="plane-dot-row"><span class="plane-dot" style="background:var(--plane-compute)"></span>Compute / VPC</span>
+        <span class="plane-dot-row"><span class="plane-dot" style="background:var(--plane-data)"></span>Data / Storage</span>
+        <span class="plane-dot-row"><span class="plane-dot" style="background:var(--plane-security)"></span>Security / IAM</span>
+        <span class="plane-dot-row"><span class="plane-dot" style="background:var(--plane-ai)"></span>AI / ML Tier</span>
+        <span class="plane-dot-row"><span class="plane-dot" style="background:var(--plane-cicd)"></span>CI/CD / GitOps</span>
+        <span class="plane-dot-row"><span class="plane-dot" style="background:var(--plane-test)"></span>Testing / Chaos</span>
+        <span class="plane-dot-row"><span class="plane-dot" style="background:var(--plane-obs)"></span>Observability</span>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line-soft);margin:10px 0;" />
+
+      <div class="muted">
+        <strong>Scoring</strong><br />
+        • Valid component: <strong>+100</strong> · Wrong: <strong>−40</strong><br />
+        • Valid flow link: <strong>+150</strong> · Invalid: <strong>−60</strong><br />
+        • Verified architecture bonus: <strong>+250</strong>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- COMPONENT SPECIFICATION MODAL -->
+<div id="itemModal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+  <div class="modal">
+    <div class="modal-top">
+      <span id="itemModalIcon"></span>
+      <h2 id="itemModalTitle">Component Specification</h2>
+    </div>
+    <div class="modal-meta">
+      <span id="itemModalTag" class="pill disc">Discipline</span>
+      <span id="itemModalPlane" class="pill">Plane</span>
+      <span id="itemModalProto" class="pill subtle">Protocol</span>
+    </div>
+    <p id="itemModalDesc" class="modal-body"></p>
+    <div id="itemModalTech" class="modal-note"></div>
+    <div class="modal-actions">
+      <button id="itemModalSelectBtn" type="button" class="primary">Select for Placement</button>
+      <button id="itemModalCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOW TO PLAY / GUIDE MODAL -->
+<div id="guideModal" class="overlay" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+  <div class="modal wide">
+    <div class="modal-top">
+      <h2 id="guideModalTitle">How to Play Royal Architecture Studio</h2>
+    </div>
+    <p class="modal-body">
+      Design real-world production architectures across <strong>8 engineering disciplines</strong> and <strong>10 difficulty tiers (Groups A–J)</strong>.
+    </p>
+    <div class="modal-note">
+      <strong>1. Evaluate &amp; Place Components</strong><br />
+      Click a component in the left library (or drag it straight onto a workbench slot). Watch out for realistic <strong>production anti-patterns</strong>—use the <strong>?</strong> button to inspect real-world behavior before placing! Wrong placements show an immediate explanation and can be replaced or cleared via the red <strong>×</strong> badge.<br /><br />
+      <strong>2. Wire Realistic Data &amp; Control Flows</strong><br />
+      Either drag directly from any node's blue <strong>⚡ port</strong> to a target node, OR switch to <strong>⚡ Wire Flow</strong> mode and click two nodes. Valid links illuminate with animated directional data packets and reveal their exact protocol and request/response payloads. Click any wire to remove it.<br /><br />
+      <strong>3. Verify, Learn &amp; Export</strong><br />
+      Click <strong>Verify Architecture</strong> to earn stars, review key architectural takeaways, and optionally save or export your blueprint as <strong>JSON, Markdown, or a Vector PDF Report</strong>.
+    </div>
+    <div class="modal-note">
+      <strong>Keyboard Shortcuts:</strong>
+      <span class="kbd">M</span> Place/Move Mode ·
+      <span class="kbd">W</span> Wire Flow Mode ·
+      <span class="kbd">H</span> Hint ·
+      <span class="kbd">V</span> Verify ·
+      <span class="kbd">Esc</span> Cancel / Close Modal
+    </div>
+    <div class="modal-actions">
+      <button id="closeGuideModalBtn" type="button" class="primary">Start Architecting</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE OVERLAY (YOUTUBE PLAYABLES LIFECYCLE) -->
+<div id="pauseOverlay" class="overlay" role="dialog" aria-modal="true">
+  <div class="modal center">
+    <h2>Session Paused</h2>
+    <p class="muted">Game paused by YouTube Playables lifecycle.</p>
+    <div class="modal-actions"><button id="resumeBtn" type="button" class="primary">Resume</button></div>
+  </div>
+</div>
+
+<!-- SAVED BLUEPRINTS MODAL -->
+<div id="savedOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="savedModalTitle">
+  <div class="modal wide">
+    <div class="modal-top">
+      <h2 id="savedModalTitle">Saved Architecture Blueprints</h2>
+    </div>
+    <p class="muted" style="margin:0;">Includes Group &amp; Level, Mission Brief, component specs, node positions, and verified protocol flows.</p>
+    <div id="savedList" class="saved-list"></div>
+    <div class="modal-actions">
+      <button id="exportSavedBtn" type="button">Export JSON</button>
+      <button id="exportMdBtn" type="button">Export Markdown</button>
+      <button id="exportAllPdfBtn" type="button" class="gold-soft">Download PDF (All)</button>
+      <button id="closeSavedBtn" type="button" class="primary">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- VICTORY / SYSTEM ONLINE MODAL -->
+<div id="completeOverlay" class="overlay" role="dialog" aria-modal="true">
+  <div class="modal center">
+    <h2 id="completeTitle">Architecture Verified!</h2>
+    <div id="completeStars" class="stars-row" aria-label="Star rating">★★★</div>
+    <p id="completeText" class="muted"></p>
+    <div id="completeTakeaways" class="takeaways-box"></div>
+    <div class="modal-actions">
+      <button id="modalSaveBtn" type="button">Save Blueprint</button>
+      <button id="modalCloseBtn" type="button">Inspect Diagram</button>
+      <button id="modalNextBtn" type="button" class="primary">Next Challenge →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* INLINE_BLUEPRINTS_A */
+/* INLINE_BLUEPRINTS_B */
+/* INLINE_APP_JS */
+</script>
+</body>
+</html>
