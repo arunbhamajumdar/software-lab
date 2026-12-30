@@ -2,7 +2,11 @@ import fs from "fs";
 import path from "path";
 import vm from "vm";
 
-const ROOT = "C:/Users/arunb/.gemini/antigravity/scratch/royal-software-architecture-lab";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = process.env.LAB_ROOT || __dirname;
+
 const src = (name) => fs.readFileSync(path.join(ROOT, "src", name), "utf8");
 
 const css = src("styles.css");
